@@ -1199,13 +1199,15 @@ void HexWidget::keyPressEvent(QKeyEvent *event)
 
 void HexWidget::contextMenuEvent(QContextMenuEvent *event)
 {
-    const QPoint pt = event->pos();
+    QPoint pos(event->pos());
+    pos.rx() += horizontalScrollBar()->value();
+
     bool mouseOutsideSelection = false;
     if (event->reason() == QContextMenuEvent::Mouse) {
-        auto mouseAddr = mousePosToAddr(pt).address;
-        if (asciiArea.contains(pt)) {
+        auto mouseAddr = mousePosToAddr(pos).address;
+        if (asciiArea.contains(pos)) {
             cursorOnAscii = true;
-        } else if (itemArea.contains(pt)) {
+        } else if (itemArea.contains(pos)) {
             cursorOnAscii = false;
         }
         if (selection.isEmpty()) {
@@ -1293,7 +1295,7 @@ void HexWidget::contextMenuEvent(QContextMenuEvent *event)
         }
     }
 
-    menu->exec(mapToGlobal(pt));
+    menu->exec(mapToGlobal(event->pos()));
     disableOutsideSelectionActions(false);
     menu->deleteLater();
 }
